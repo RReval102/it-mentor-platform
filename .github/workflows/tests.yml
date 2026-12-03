@@ -40,10 +40,10 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # ---------- API: Python / FastAPI / PostgreSQL ----------
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -64,7 +64,7 @@ jobs:
         run: python ci/junit_summary.py test-results/api-junit.xml "API-тесты · Python / FastAPI / PostgreSQL" >> "$GITHUB_STEP_SUMMARY"
 
       # ---------- E2E: Playwright ----------
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
           cache: npm
