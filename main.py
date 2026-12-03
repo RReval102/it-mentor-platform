@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import sessionmaker, declarative_base
 import os
@@ -43,7 +43,8 @@ app.add_middleware(
 
 # === PYDANTIC СХЕМЫ (для валидации API) ===
 class CourseCreate(BaseModel):
-    title: str
+    # Пустое название курса не принимаем (сценарий API-10 в API_TESTS.md)
+    title: str = Field(min_length=1)
     description: str
 
 class CourseResponse(BaseModel):
@@ -51,8 +52,7 @@ class CourseResponse(BaseModel):
     title: str
     description: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # === ЭНДПОИНТЫ ===
 @app.post("/api/courses", response_model=CourseResponse, status_code=201)
@@ -80,7 +80,8 @@ def get_courses():
     """
     db = SessionLocal()
     try:
-        courses = db.query(CourseDB).all()
+        # Явный порядок: без ORDER BY PostgreSQL не гарантирует порядок строк
+        courses = db.query(CourseDB).order_by(CourseDB.id).all()
         return courses
     finally:
         db.close()
